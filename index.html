@@ -63,7 +63,7 @@ button:disabled{opacity:.55;cursor:default}
    <div class="grid">
     <div class="c2"><label for="unit">單位<span class="req">必填</span></label><select id="unit" data-req="請選擇單位"><option value="">載入中…</option></select></div>
     <div class="c2"><label for="name">姓名<span class="req">必填</span></label><input id="name" maxlength="30" autocomplete="name" data-req="請填寫姓名"></div>
-    <div class="c2"><label for="ext">分機<span class="req">必填</span></label><input id="ext" maxlength="20" inputmode="tel" data-req="請填寫分機"></div>
+    <div class="c2"><label for="ext">電話<span class="req">必填</span></label><input id="ext" maxlength="20" inputmode="tel" data-req="請填寫電話"></div>
    </div>
   </fieldset>
   <fieldset><h2>二、發生情形</h2>
@@ -223,7 +223,7 @@ function drawPages(d,t){
   text('適用於訪客未經同意，自行前往非原申請拜訪單位之情形',W/2,y+34,11,'center');y+=50;
 
   head('一、通報人資訊',32);
-  row([[42,'單位'],[131,d.unit],[42,'姓名'],[120,d.name],[42,'分機'],[CW-377,d.ext]],32);y+=12;
+  row([[42,'單位'],[131,d.unit],[42,'姓名'],[120,d.name],[42,'電話'],[CW-377,d.ext]],32);y+=12;
 
   var a=d.date.split('-'),h=d.time.split(':'),L=85;
   head('二、發生情形',32);
