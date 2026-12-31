@@ -245,7 +245,7 @@ function drawPages(d,t){
   var A=78,B=197;
   head('三、訪客資料',56);
   row([[A,'項次'],[B,'姓名'],[CW-A-B,'所屬機關/公司行號']],24);
-  for(var i=0;i<Math.max(3,d.visitors.length);i++){
+  for(var i=0;i<d.visitors.length;i++){
     var v=d.visitors[i]||{name:'',org:''};row([[A,String(i+1)],[B,v.name],[CW-A-B,v.org]],28);
   }
   row([[A,'原申請單位'],[B,d.origUnit],[A,'原申請人'],[CW-A*2-B,d.origName]],32);
