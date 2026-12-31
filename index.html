@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>訪客未經同意拜訪通報單</title>
+<script>
+/* ===== 設定 =====
+   把 GAS「網頁應用程式」的網址（結尾是 /exec）貼在下面的引號中。
+   留空時為試填模式：不會存檔，也不會通知。 */
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbxW2Xsk87WLg0beJpIczbMaGHfzCWdQzETS9-eFaKpl_8oUG9rehP89VyCBebYlDI5Y/exec';
+</script>
+<style>
+:root{--ink:#1c2733;--muted:#5b6876;--line:#c9d1d9;--bg:#eef1f4;--main:#1f4e79;--err:#b3261e}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:800px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;line-height:1.35;margin:0 0 4px}
+.sub{margin:0 0 20px;color:var(--muted)}
+.demo{background:#fff4d6;border:1px solid #e3c36a;padding:10px 14px;border-radius:6px;margin-bottom:16px}
+fieldset{border:1px solid var(--line);background:#fff;border-radius:8px;margin:0 0 16px;padding:18px 20px 20px;min-width:0}
+fieldset h2{font-size:18px;margin:0 0 12px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c6{grid-column:span 6}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.req{color:var(--err);font-weight:400;font-size:13px;margin-left:4px}
+.hint{color:var(--muted);font-size:14px;margin:2px 0 6px}
+input,select,textarea{width:100%;font:inherit;color:inherit;padding:8px 10px;border:1px solid #98a4b0;border-radius:5px;background:#fff;min-height:44px}
+textarea{min-height:150px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #8db8e0;outline-offset:1px}
+[aria-invalid=true]{border-color:var(--err);background:#fff6f5}
+.msg{color:var(--err);font-size:14px;margin-top:3px}
+.visitor{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.3fr) 64px;gap:10px;align-items:start;margin-bottom:10px}
+.visitor .no{padding-top:9px;text-align:center}
+.vhead{font-weight:600;font-size:15px;margin-bottom:4px}
+button{font:inherit;min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
+button.primary{background:var(--main);color:#fff;font-weight:600;padding:10px 28px}
+button.del{padding:8px;border-color:var(--line);color:var(--muted)}
+button:disabled{opacity:.55;cursor:default}
+.status{margin:0 0 12px;padding:12px 14px;border-radius:6px;background:#fdecea;border:1px solid #e6a9a4;color:#7d1a14}
+#done{background:#fff;border:1px solid var(--line);border-top:5px solid #2e7d4f;border-radius:8px;padding:24px}
+#done h2{margin:0 0 8px}
+#done .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:600px){
+ .c2,.c3{grid-column:span 6}
+ .vhead{display:none}
+ .visitor{grid-template-columns:28px minmax(0,1fr);border-bottom:1px solid var(--line);padding-bottom:12px}
+ .visitor>:nth-child(n+3){grid-column:2}
+ button.primary{width:100%}
+}
+</style>
+</head>
+<body>
+<main>
+ <h1>訪客未經同意拜訪通報單</h1>
+ <p class="sub">適用於訪客未經同意，自行前往非原申請拜訪單位之情形</p>
+ <div class="demo" id="demo" hidden>目前是試填模式，資料不會存檔，也不會發出通知。單位名稱為範例。</div>
+
+ <form id="form" novalidate>
+  <fieldset><h2>一、通報人資訊</h2>
+   <div class="grid">
+    <div class="c2"><label for="unit">單位<span class="req">必填</span></label><select id="unit" data-req="請選擇單位"><option value="">載入中…</option></select></div>
+    <div class="c2"><label for="name">姓名<span class="req">必填</span></label><input id="name" maxlength="30" autocomplete="name" data-req="請填寫姓名"></div>
+    <div class="c2"><label for="ext">分機<span class="req">必填</span></label><input id="ext" maxlength="20" inputmode="tel" data-req="請填寫分機"></div>
+   </div>
+  </fieldset>
+  <fieldset><h2>二、發生情形</h2>
+   <div class="grid">
+    <div class="c3"><label for="date">日期<span class="req">必填</span></label><input id="date" type="date" data-req="請填寫日期"></div>
+    <div class="c3"><label for="time">時間<span class="req">必填</span></label><input id="time" type="time" data-req="請填寫時間"></div>
+    <div class="c6"><label for="place">地點<span class="req">必填</span></label><input id="place" maxlength="60" data-req="請填寫地點"></div>
+    <div class="c6"><label for="summary">事件簡述<span class="req">必填</span></label>
+     <p class="hint" id="sh">請說明訪客來意、如何發現，以及現場處理方式（500 字以內）</p>
+     <textarea id="summary" maxlength="500" aria-describedby="sh" data-req="請填寫事件簡述"></textarea></div>
+   </div>
+  </fieldset>
+  <fieldset><h2>三、訪客資料</h2>
+   <p class="hint">至少填寫一位訪客的姓名。不知道姓名時請填「不詳」，並在事件簡述寫下訪客特徵。</p>
+   <div class="visitor vhead" aria-hidden="true"><span></span><span>姓名<span class="req">必填</span></span><span>所屬機關／公司行號</span><span></span></div>
+   <div id="visitors"></div>
+   <button type="button" id="add">＋ 新增訪客</button>
+   <div class="grid" style="margin-top:20px">
+    <div class="c3"><label for="origUnit">原申請單位</label><select id="origUnit"><option value="">載入中…</option></select></div>
+    <div class="c3"><label for="origName">原申請人</label><input id="origName" maxlength="30"></div>
+   </div>
+  </fieldset>
+  <div class="status" id="status" role="alert" hidden></div>
+  <button type="button" id="reload" hidden>重新載入單位清單</button>
+  <button class="primary" id="send">送出並下載 PDF</button>
+ </form>
+
+ <section id="done" tabindex="-1" hidden>
+  <h2 id="doneTitle"></h2>
+  <p>PDF 已下載到你的裝置。請印出紙本，陳核至單位副主管後送交秘書處。</p>
+  <p class="hint" id="doneTime"></p>
+  <div class="row"><button type="button" class="primary" id="download">重新下載 PDF</button><button type="button" id="again">填寫另一張</button></div>
+ </section>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var DEMO=!GAS_URL, MAX=20, last=null, busy=false, unitsReady=false;
+$('demo').hidden=!DEMO;
+
+function call(opt){
+  var c=new AbortController(), t=setTimeout(function(){c.abort()},60000);
+  opt=opt||{}; opt.signal=c.signal;
+  return fetch(GAS_URL,opt).then(function(r){return r.json()}).finally(function(){clearTimeout(t)});
+}
+function options(sel,first,list){
+  sel.textContent='';
+  [first].concat(list).forEach(function(u,i){var o=document.createElement('option');o.value=i?u:'';o.textContent=u;sel.appendChild(o)});
+}
+function loadUnits(){
+  $('reload').hidden=true; status('');
+  options($('unit'),'載入中…',[]);options($('origUnit'),'載入中…',[]);
+  var p=DEMO?Promise.resolve({ok:true,units:['範例單位A','範例單位B','範例單位C']}):call();
+  p.then(function(r){
+    if(!r.ok||!r.units.length)throw 0;
+    unitsReady=true;options($('unit'),'請選擇',r.units);options($('origUnit'),'不清楚可不選',r.units);
+  }).catch(function(){
+    unitsReady=false;options($('unit'),'無法載入',[]);options($('origUnit'),'無法載入',[]);
+    status('單位清單載入失敗，請確認網路後重新載入。已填的內容會保留。');$('reload').hidden=false;
+  });
+}
+function status(m){$('status').textContent=m;$('status').hidden=!m}
+
+function field(id,label,max,cls){
+  var i=document.createElement('input');i.className=cls;i.maxLength=max;i.setAttribute('aria-label',label);i.placeholder=label;return i;
+}
+function addVisitor(){
+  var box=$('visitors'); if(box.children.length>=MAX)return;
+  var d=document.createElement('div');d.className='visitor';
+  var no=document.createElement('span');no.className='no';
+  var w=document.createElement('div');w.appendChild(field('', '訪客姓名',30,'vn'));
+  var b=document.createElement('button');b.type='button';b.className='del';b.textContent='刪除';
+  b.onclick=function(){d.remove();renum();$('add').focus()};
+  d.append(no,w,field('','所屬機關／公司行號',50,'vo'),b);box.appendChild(d);renum();return d;
+}
+function renum(){
+  var a=[].slice.call($('visitors').children);
+  a.forEach(function(d,i){d.querySelector('.no').textContent=i+1;var b=d.querySelector('.del');b.style.visibility=a.length>1?'visible':'hidden';b.setAttribute('aria-label','刪除第 '+(i+1)+' 位訪客')});
+  $('add').disabled=a.length>=MAX;
+}
+function invalid(el,m){
+  el.setAttribute('aria-invalid','true');
+  var p=document.createElement('div');p.className='msg';p.textContent=m;el.insertAdjacentElement('afterend',p);
+}
+function read(){
+  var v=function(id){return $(id).value.trim()};
+  return {unit:v('unit'),name:v('name'),ext:v('ext'),date:v('date'),time:v('time'),place:v('place'),summary:v('summary'),
+    origUnit:v('origUnit'),origName:v('origName'),
+    visitors:[].map.call($('visitors').children,function(d){return{name:d.querySelector('.vn').value.trim(),org:d.querySelector('.vo').value.trim()}})
+      .filter(function(x,i){return x.name||x.org})};
+}
+function check(){
+  document.querySelectorAll('.msg').forEach(function(e){e.remove()});
+  document.querySelectorAll('[aria-invalid]').forEach(function(e){e.removeAttribute('aria-invalid')});
+  document.querySelectorAll('[data-req]').forEach(function(e){if(!e.value.trim())invalid(e,e.dataset.req)});
+  if($('date').value&&$('time').value&&new Date($('date').value+'T'+$('time').value+':00+08:00')>new Date())invalid($('time'),'發生時間不能晚於現在');
+  var any=false;
+  [].forEach.call($('visitors').children,function(d){
+    var n=d.querySelector('.vn'),o=d.querySelector('.vo');
+    if(n.value.trim())any=true;else if(o.value.trim()){any=true;invalid(n,'請填寫訪客姓名，不知道請填「不詳」')}
+  });
+  if(!any)invalid($('visitors').querySelector('.vn'),'請填寫訪客姓名，不知道請填「不詳」');
+  var f=document.querySelector('[aria-invalid]'); if(f)f.focus();
+  return !f;
+}
+function newId(){
+  var a=new Uint8Array(16);crypto.getRandomValues(a);
+  return [].map.call(a,function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+}
+function now(){
+  var p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
+   .formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});
+  return p.year+'/'+p.month+'/'+p.day+' '+p.hour+':'+p.minute+':'+p.second;
+}
+/* ---------- 產生 PDF：依 A4 版面畫出每一頁，再包成 PDF 檔 ---------- */
+var W=595.28,H=841.89,M=36,CW=W-M*2,S=300/72,LH=16;
+var FONT='"Times New Roman","DFKai-SB","標楷體","BiauKai","BiauKaiTC","Kaiti TC",serif';
+function drawPages(d,t){
+  var pages=[],c,y;
+  function font(size,bold){c.font=(bold?'bold ':'')+size+'px '+FONT}
+  function page(){
+    var cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.round(H*S);
+    c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.scale(S,S);
+    c.fillStyle=c.strokeStyle='#000';c.lineWidth=.75;c.textBaseline='middle';pages.push(cv);y=M;
+  }
+  function need(h){if(y+h>H-M)page()}
+  function text(s,x,yy,size,align,bold){font(size,bold);c.textAlign=align||'left';c.fillText(s,x,yy)}
+  function wrap(s,w){
+    font(12);var out=[];
+    String(s).split('\n').forEach(function(p){
+      var line='';
+      Array.from(p).forEach(function(ch){if(line&&c.measureText(line+ch).width>w){out.push(line);line=ch}else line+=ch});
+      out.push(line);
+    });
+    return out;
+  }
+  // cells: [寬度, 文字, 'l' 靠左]
+  function row(cells,min){
+    var ls=cells.map(function(k){return wrap(k[1],k[0]-10)});
+    var h=Math.max.apply(null,[min].concat(ls.map(function(l){return l.length*LH+8})));
+    need(h);var x=M;
+    cells.forEach(function(k,i){
+      c.strokeRect(x,y,k[0],h);
+      ls[i].forEach(function(s,j){text(s,k[2]?x+5:x+k[0]/2,y+h/2+(j-(ls[i].length-1)/2)*LH,12,k[2]?'left':'center')});
+      x+=k[0];
+    });
+    y+=h;
+  }
+  function head(s,next){
+    need(24+next);c.fillStyle='#e6e6e6';c.fillRect(M,y,CW,24);c.fillStyle='#000';c.strokeRect(M,y,CW,24);
+    text(s,M+5,y+12,12,'left',true);y+=24;
+  }
+  page();
+  text('訪客未經同意拜訪通報單',W/2,y+13,18,'center',true);
+  text('適用於訪客未經同意，自行前往非原申請拜訪單位之情形',W/2,y+34,11,'center');y+=50;
+
+  head('一、通報人資訊',32);
+  row([[42,'單位'],[131,d.unit],[42,'姓名'],[120,d.name],[42,'分機'],[CW-377,d.ext]],32);y+=12;
+
+  var a=d.date.split('-'),h=d.time.split(':'),L=85;
+  head('二、發生情形',32);
+  row([[L,'日期與時間'],[CW-L,a[0]+' 年 '+(+a[1])+' 月 '+(+a[2])+' 日 '+h[0]+' 時 '+h[1]+' 分','l']],32);
+  row([[L,'地點'],[CW-L,d.place,'l']],32);
+  var lines=wrap(d.summary,CW-L-10),first=true;
+  while(lines.length){
+    var fit=Math.floor((H-M-y-8)/LH);
+    if(fit<3){page();continue}
+    var part=lines.splice(0,fit),bh=Math.max(first?180:0,part.length*LH+8);
+    if(y+bh>H-M)bh=H-M-y;
+    c.strokeRect(M,y,L,bh);c.strokeRect(M+L,y,CW-L,bh);
+    text(first?'事件簡述':'（續）',M+L/2,y+bh/2,12,'center');
+    part.forEach(function(s,i){text(s,M+L+5,y+4+LH*(i+.5),12)});
+    y+=bh;first=false;
+  }
+  y+=12;
+
+  var A=78,B=197;
+  head('三、訪客資料',56);
+  row([[A,'項次'],[B,'姓名'],[CW-A-B,'所屬機關/公司行號']],24);
+  for(var i=0;i<Math.max(3,d.visitors.length);i++){
+    var v=d.visitors[i]||{name:'',org:''};row([[A,String(i+1)],[B,v.name],[CW-A-B,v.org]],28);
+  }
+  row([[A,'原申請單位'],[B,d.origUnit],[A,'原申請人'],[CW-A*2-B,d.origName]],32);
+
+  need(94);y+=20;
+  ['經辦：','課長：','組長：','單位副主管：'].forEach(function(s,i){text(s,M+CW*.23*i,y,12)});
+  y+=62;text((DEMO?'試填範例，未存檔　':'')+'填報時間：'+t,W-M,y,10,'right');
+  return pages;
+}
+function toPdf(pages){
+  var parts=[],size=0,off=[],enc=new TextEncoder();
+  function put(x){if(typeof x==='string')x=enc.encode(x);parts.push(x);size+=x.length}
+  function obj(n,s){off[n]=size;put(n+' 0 obj\n'+s)}
+  put('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  obj(2,'<</Type/Pages/Count '+pages.length+'/Kids['+pages.map(function(p,i){return(3+i*3)+' 0 R'}).join(' ')+']>>\nendobj\n');
+  pages.forEach(function(cv,i){
+    var n=3+i*3,bin=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),img=new Uint8Array(bin.length);
+    for(var k=0;k<bin.length;k++)img[k]=bin.charCodeAt(k);
+    var draw='q '+W+' 0 0 '+H+' 0 0 cm /I Do Q';
+    obj(n,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</I '+(n+2)+' 0 R>>>>/Contents '+(n+1)+' 0 R>>\nendobj\n');
+    obj(n+1,'<</Length '+draw.length+'>>\nstream\n'+draw+'\nendstream\nendobj\n');
+    obj(n+2,'<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+img.length+'>>\nstream\n');
+    put(img);put('\nendstream\nendobj\n');
+  });
+  var start=size,x='xref\n0 '+off.length+'\n0000000000 65535 f \n';
+  for(var j=1;j<off.length;j++)x+=('000000000'+off[j]).slice(-10)+' 00000 n \n';
+  put(x+'trailer\n<</Size '+off.length+'/Root 1 0 R>>\nstartxref\n'+start+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+var pdf=null;
+function download(){
+  var url=URL.createObjectURL(pdf.blob),a=document.createElement('a');
+  a.href=url;a.download=pdf.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},60000);
+}
+function finish(d,t){
+  pdf={blob:toPdf(drawPages(d,t)),name:'訪客未經同意拜訪通報單_'+t.replace(/[\/:]/g,'').replace(' ','_')+'.pdf'};
+  $('form').hidden=true;$('done').hidden=false;
+  $('doneTitle').textContent=DEMO?'試填完成（未存檔）':'通報已送出';
+  $('doneTime').textContent='填報時間：'+t;$('done').focus();
+  download();
+}
+$('form').addEventListener('submit',function(e){
+  e.preventDefault(); if(busy)return; status('');
+  if(!unitsReady){status('單位清單還沒載入完成，請稍候或重新載入。');$('reload').hidden=false;return}
+  if(!check())return;
+  var d=read();
+  if(DEMO){finish(d,now());return}
+  // 內容沒變就沿用同一個識別碼，重按送出不會重複存檔
+  var key=JSON.stringify(d); if(!last||last.key!==key)last={key:key,id:newId()};
+  busy=true;$('send').disabled=true;$('send').textContent='送出中，請稍候…';
+  call({method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({id:last.id},d))})
+  .then(function(r){ if(r.ok)finish(d,r.submittedAt); else status(r.message||'送出失敗，請再試一次。') })
+  .catch(function(){status('無法確認是否送出成功。請不要修改內容，直接再按一次送出，系統不會重複存檔。')})
+  .finally(function(){busy=false;$('send').disabled=false;$('send').textContent='送出並下載 PDF'});
+});
+$('form').addEventListener('input',function(e){
+  if(!e.target.hasAttribute('aria-invalid'))return;
+  e.target.removeAttribute('aria-invalid');
+  var n=e.target.nextElementSibling;if(n&&n.className==='msg')n.remove();
+});
+$('download').onclick=download;
+$('again').onclick=function(){location.reload()};
+$('reload').onclick=loadUnits;
+$('add').onclick=function(){var d=addVisitor();if(d)d.querySelector('.vn').focus()};
+$('form').reset();
+addVisitor();loadUnits();
+})();
+</script>
+</body>
+</html>
